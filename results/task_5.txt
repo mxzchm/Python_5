@@ -1,0 +1,37 @@
+5.1 Создана pa.Table из pandas DataFrame
+
+5.2 Схема:
+id: int64
+category: string
+description: string
+value: double
+-- schema metadata --
+pandas: '{"index_columns": [{"kind": "range", "name": null, "start": 0, "' + 767
+Строк: 200000
+
+5.3 После фильтра value > 0 и category != 'D': 74844 строк (37.4%)
+Категории в результате: ['A', 'B', 'C']
+
+5.4 Среднее value по категориям (pyarrow.Table.group_by):
+  category  value_mean
+0        A   79.826342
+1        B   79.653215
+2        C   80.115053
+Совпадение с pandas groupby: max |diff| = 4.55e-13
+
+5.5 Результат агрегации в pandas (types_mapper=pd.ArrowDtype):
+  category  value_mean
+0        A   79.826342
+1        B   79.653215
+2        C   80.115053
+
+5.6 Проверка типов:
+  агрегат:
+    category     string[pyarrow]      ArrowDtype? True
+    value_mean   double[pyarrow]      ArrowDtype? True
+  отфильтрованная таблица:
+    id           int64[pyarrow]       ArrowDtype? True
+    category     string[pyarrow]      ArrowDtype? True
+    description  string[pyarrow]      ArrowDtype? True
+    value        double[pyarrow]      ArrowDtype? True
+Все столбцы - ArrowDtype, а не NumPy-типы: OK

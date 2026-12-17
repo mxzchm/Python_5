@@ -1,0 +1,29 @@
+4.1 Сгенерирован DataFrame: (200000, 4)
+   id category                                     description      value
+0   0        B                    eOIwwSeKkeBYMNLOAgRxAtjWOHuQ -41.782728
+1   1        D  NksyzcCiMJVMtYvqVtdyPjygJyrlDIWwiRGKfqNRwPRuUo -15.452033
+2   2        B                          RkPaPOOIyKoOCxADbhmfwI -47.096427
+3   3        B                                            None -85.183038
+4   4        C                           tVzKxnNYnOnLPxMoefxUg  18.191346 
+
+    Доля None в description: 15.0%
+    Длина description: min=20, max=50
+
+4.2 Сохранено в lab_data.csv: 11.1 МБ на диске
+
+4.3 Стандартно: pd.read_csv()
+id               int64
+category        object
+description     object
+value          float64
+    memory_usage(deep=True).sum() = 27.12 МБ
+
+4.3 PyArrow:    pd.read_csv(dtype_backend='pyarrow')
+id              int64[pyarrow]
+category       string[pyarrow]
+description    string[pyarrow]
+value          double[pyarrow]
+    memory_usage(deep=True).sum() = 10.46 МБ
+
+Итого: 27.12 МБ -> 10.46 МБ, экономия 61.4% (2.6x)
+Пропусков в description: стандартно = 29994 | pyarrow = 29994

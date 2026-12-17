@@ -1,0 +1,33 @@
+7.1 Записан big_data.parquet: 5,000,000 строк за 1.8 с
+7.1 Файл big_data.parquet: 71.5 МБ, row groups = 10
+
+7.2 Dask DataFrame:
+    партиций: 10
+    столбцы/типы: {'id': 'int64', 'region': 'string', 'category': 'string', 'amount': 'float64', 'quantity': 'int64'}
+    (данные ещё не загружены - читаются лениво)
+
+7.3 Ленивое вычисление - тип результата до compute(): DataFrame
+Dask DataFrame Structure:
+                amount              id
+                   sum     mean  count
+npartitions=1                         
+               float64  float64  int64
+                   ...      ...    ...
+Dask Name: groupbyaggregation, 5 expressions
+Expr=GroupbyAggregation(frame=Filter(frame=ReadParquetFSSpec(bed7a4c), predicate=ReadParquetFSSpec(bed7a4c)['amount'] > 500), arg={'amount': ['sum', 'mean'], 'id': 'count'}, observed=False)
+    после .compute() (0.68 с):
+               total         avg  orders
+region                                  
+Center  4.596704e+08  912.674602  503652
+East    4.597468e+08  912.154499  504023
+North   4.598242e+08  912.087126  504145
+South   4.596600e+08  911.817621  504114
+West    4.601524e+08  912.848700  504084 
+
+7.4 Сравнение времени (чтение с диска + фильтр + groupby), лучшее из 3:
+    pandas : 0.62 с
+    dask   : 0.48 с
+    Результаты pandas и Dask совпадают: OK
+    Ускорение Dask: 1.31x (доступно ядер: 1)
+
+Вывод: Dask выигрывает за счёт параллелизма по ядрам и, главное, потому что обрабатывает партиции по очереди и не требует загружать весь файл в RAM. На 1 ядре и данных, помещающихся в память, выигрыша по времени может не быть.

@@ -1,0 +1,27 @@
+1.1 Создан DataFrame: 1,000,000 строк, 3 столбца
+city        object
+product     object
+category    object
+
+1.2 Память, NumPy object (МБ):
+Index        0.00
+city        55.31
+product     62.94
+category    58.17
+    ИТОГО: 176.43 МБ
+
+1.3 Память, Arrow string (МБ):
+Index        0.00
+city        12.40
+product     20.03
+category    15.26
+    ИТОГО: 47.68 МБ
+    Экономия: 73.0% (3.7x меньше)
+
+1.4 Скорость groupby (лучшее из 3 запусков):
+операция                                     object, c    arrow, c   ускорение
+groupby('city')['product'].nunique()             0.114       0.076       1.49x
+groupby(['city','category']).size()              0.122       0.087       1.39x
+groupby('category')['city'].count()              0.061       0.023       2.66x
+
+Вывод: Arrow заметно экономит память на строках; скорость groupby зависит от версии pandas/pyarrow и типа операции - всегда измеряйте на своих данных.

@@ -1,0 +1,46 @@
+=== 2.1 Series int64[pyarrow] с пропусками ===
+0       1
+1    <NA>
+2       3
+3    <NA>
+4       5
+dtype: int64[pyarrow]
+dtype: int64[pyarrow] | isna: [False, True, False, True, False]
+sum: 9 | s + 10 -> [11, <NA>, 13, <NA>, 15]
+Без Arrow: float64 -> [1.0, nan, 3.0, nan, 5.0] 
+
+=== 2.2 pd.ArrowDtype(pa.string()) vs 'string[pyarrow]' ===
+                            ArrowDtype(pa.string())     string[pyarrow]             
+dtype                       string[pyarrow]             string                      
+класс dtype                 ArrowDtype                  StringDtype                 
+класс массива               ArrowExtensionArray         ArrowStringArray            
+s == 'apple' даёт           bool[pyarrow]               bool[pyarrow]               
+s.str.len() даёт            int32[pyarrow]              Int64                       
+пропуск                     <NA>                        <NA>                        
+dtype равны: False
+Значения равны: True 
+
+=== 2.3 Чтение Parquet с dtype_backend='pyarrow' ===
+По умолчанию:
+ id               int64
+category        object
+description     object
+value          float64
+dtype_backend='pyarrow':
+ id              int64[pyarrow]
+category       string[pyarrow]
+description    string[pyarrow]
+value          double[pyarrow] 
+
+=== 2.4 Round-trip: DataFrame -> Parquet -> pandas ===
+                                  исходный          read_parquet() dtype_backend='pyarrow'
+int_arrow                   int64[pyarrow]          int64[pyarrow]          int64[pyarrow]
+str_arrow                  string[pyarrow]                  string         string[pyarrow]
+str_string_pyarrow                  string                  string   large_string[pyarrow]
+ts_arrow            timestamp[ms][pyarrow]  timestamp[ms][pyarrow]  timestamp[ms][pyarrow]
+bool_arrow                   bool[pyarrow]           bool[pyarrow]           bool[pyarrow]
+
+Все столбцы ArrowDtype после dtype_backend='pyarrow': True
+Данные совпали: True
+
+Вывод: надёжный способ сохранить Arrow-типы после Parquet - read_parquet(..., dtype_backend='pyarrow'); string[pyarrow] - это StringDtype, а не ArrowDtype, и по пути может превратиться в другой тип.

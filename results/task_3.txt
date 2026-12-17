@@ -1,0 +1,50 @@
+=== 3.1 PyArrow Table ===
+id: int64
+name: string
+created: timestamp[ms]
+active: bool 
+
+=== 3.2 to_pandas(types_mapper=pd.ArrowDtype) ===
+     id     name              created active
+0     1     Анна  2024-01-01 00:00:00   True
+1     2    Борис  2024-01-02 00:00:00  False
+2  <NA>     <NA>                 <NA>   <NA>
+3     4  Дмитрий  2024-01-04 00:00:00   True
+4     5    Елена  2024-01-05 00:00:00  False 
+
+id                 int64[pyarrow]
+name              string[pyarrow]
+created    timestamp[ms][pyarrow]
+active              bool[pyarrow] 
+
+=== 3.3 Обычный to_pandas() ===
+    id     name    created active
+0  1.0     Анна 2024-01-01   True
+1  2.0    Борис 2024-01-02  False
+2  NaN     None        NaT   None
+3  4.0  Дмитрий 2024-01-04   True
+4  5.0    Елена 2024-01-05  False 
+
+        обычный to_pandas() types_mapper=ArrowDtype
+id                  float64          int64[pyarrow]
+name                 object         string[pyarrow]
+created      datetime64[ms]  timestamp[ms][pyarrow]
+active               object           bool[pyarrow] 
+
+Пропуски в 'id':  plain -> [1.0, 2.0, nan, 4.0, 5.0]
+                  arrow -> [1, 2, <NA>, 4, 5]
+Память (deep, байт):  plain = 710 | arrow = 279 
+
+=== 3.4 Сценарий: данные приходят из внешнего источника в формате Arrow ===
+Получено 784 байт Arrow IPC
+id                 int64[pyarrow]
+name              string[pyarrow]
+created    timestamp[ms][pyarrow]
+active              bool[pyarrow]
+Все столбцы - ArrowDtype: OK
+
+Бонус - только строки в Arrow:
+id                 float64
+name       string[pyarrow]
+created     datetime64[ms]
+active              object

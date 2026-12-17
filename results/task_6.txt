@@ -1,0 +1,37 @@
+6.1 Сгенерировано: (300000, 5)
+   order_id region order_date      amount    customer
+0         0  North 2023-10-04  694.980192  cust_23967
+1         1   East 2024-09-08  526.983397  cust_21706
+2         2   West 2024-09-24  474.607744  cust_23228
+3         3  South 2024-07-05  255.163693  cust_34689
+4         4  South 2024-07-14  347.479941  cust_27883 
+
+6.2 Добавлен year: {2023: 149770, 2024: 150230} 
+
+6.3 Структура датасета:
+    region=East/year=2023/c6f68146b7744689ba0659b6fc8f029c-0.parquet
+    region=East/year=2024/c6f68146b7744689ba0659b6fc8f029c-0.parquet
+    region=North/year=2023/c6f68146b7744689ba0659b6fc8f029c-0.parquet
+    region=North/year=2024/c6f68146b7744689ba0659b6fc8f029c-0.parquet
+    region=South/year=2023/c6f68146b7744689ba0659b6fc8f029c-0.parquet
+    region=South/year=2024/c6f68146b7744689ba0659b6fc8f029c-0.parquet
+    region=West/year=2023/c6f68146b7744689ba0659b6fc8f029c-0.parquet
+    region=West/year=2024/c6f68146b7744689ba0659b6fc8f029c-0.parquet
+
+6.4 pd.read_parquet(filters=...): 37697 строк
+
+6.5 Фрагментов (файлов) до фильтра: 8, после фильтра region == 'North': 2
+    (партиции других регионов вообще не читаются - partition pruning)
+    pyarrow.dataset.to_table(filter=...): 37697 строк
+order_id              int64[pyarrow]
+order_date    timestamp[ns][pyarrow]
+amount               double[pyarrow]
+customer             string[pyarrow]
+region               string[pyarrow]
+year                  int32[pyarrow]
+
+6.6 Сравнение:
+    pandas filters : 37697
+    arrow dataset  : 37697
+    исходный df    : 37697
+    Количество строк и набор order_id совпадают: OK

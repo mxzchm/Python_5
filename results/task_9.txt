@@ -1,0 +1,22 @@
+9.1 Файл big_arrow.parquet: 4,000,000 строк, 88 МБ, row groups = 8
+
+pandas (NumPy) dtypes: {'id': 'int64', 'region': 'object', 'product': 'object', 'amount': 'float64', 'quantity': 'float64', 'created': 'datetime64[ms]', 'is_returned': 'object'}
+pandas (Arrow) dtypes: {'id': 'int64[pyarrow]', 'region': 'string[pyarrow]', 'product': 'string[pyarrow]', 'amount': 'double[pyarrow]', 'quantity': 'int32[pyarrow]', 'created': 'timestamp[ms][pyarrow]', 'is_returned': 'bool[pyarrow]'}
+
+9.2 Dask (Arrow): партиций = 8, dtypes = {'id': 'int64[pyarrow]', 'region': 'string', 'product': 'string', 'amount': 'double[pyarrow]', 'quantity': 'int32[pyarrow]', 'created': 'timestamp[ms][pyarrow]', 'is_returned': 'bool[pyarrow]'}
+
+9.4 Сравнение трёх вариантов (ядер: 1, 4,000,000 строк):
+вариант             загрузка, с  операции, с   всего, с   память, МБ
+pandas (NumPy)             0.56         0.28       0.83        692.6
+pandas (Arrow)             0.37         0.32       0.69        200.5
+Dask (Arrow)               0.01         0.75       0.75         28.9
+(для Dask память - одна партиция, т.е. пиковая нагрузка на воркер, а не весь датасет; загрузка Dask - только построение графа)
+
+Результаты всех трёх вариантов совпадают: OK
+                           total    avg_qty  orders
+region product                                     
+Center product_000  1.583275e+06  30.394337  1907.0
+       product_001  1.554148e+06  29.963177  1901.0
+       product_002  1.492354e+06  30.163727  1814.0
+       product_003  1.515868e+06  30.130740  1851.0
+       product_004  1.534892e+06  29.703349  1881.0

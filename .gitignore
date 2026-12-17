@@ -1,0 +1,10 @@
+# сгенерированные данные и кэш
+data/
+__pycache__/
+*.pyc
+.venv/
+venv/
+.idea/
+.vscode/
+dask-worker-space/
+.ipynb_checkpoints/
